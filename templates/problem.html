@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}{{ problem.title }} - 在线代码评测系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="{{ url_for('index') }}" class="back-link">← 返回题目列表</a>
+    <h1>{{ problem.title }}</h1>
+    <span class="difficulty-badge difficulty-{{ problem.difficulty|lower }}">{{ problem.difficulty }}</span>
+</div>
+
+<div class="problem-layout">
+    <div class="problem-content">
+        <section class="description">
+            <h2>题目描述</h2>
+            <div class="description-text">{{ problem.description }}</div>
+        </section>
+
+        <section class="constraints">
+            <h2>限制条件</h2>
+            <ul>
+                <li>时间限制: {{ problem.time_limit }} 秒</li>
+                <li>内存限制: {{ problem.memory_limit }} MB</li>
+            </ul>
+        </section>
+
+        {% if sample_cases %}
+        <section class="sample-cases">
+            <h2>示例测试用例</h2>
+            {% for case in sample_cases %}
+            <div class="sample-case">
+                <h4>示例 {{ loop.index }}</h4>
+                <div class="io-box">
+                    <div class="input">
+                        <label>输入:</label>
+                        <pre>{{ case.input_data }}</pre>
+                    </div>
+                    <div class="output">
+                        <label>输出:</label>
+                        <pre>{{ case.expected_output }}</pre>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+    </div>
+
+    <div class="code-section">
+        <h3>代码编辑器</h3>
+        <form method="POST" action="{{ url_for('submit') }}">
+            <input type="hidden" name="problem_id" value="{{ problem.id }}">
+            <textarea id="code-editor" name="code">
+def solution():
+    # 在这里编写你的代码
+    pass
+
+if __name__ == "__main__":
+    solution()
+            </textarea>
+            <div class="submit-actions">
+                <button type="submit" class="btn btn-primary btn-large">提交代码</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<a href="{{ url_for('submissions', problem_id=problem.id) }}" class="btn-view-submissions">查看本题所有提交 →</a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .problem-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    @media (max-width: 900px) {
+        .problem-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .problem-content {
+        padding-right: 1rem;
+    }
+
+    .description-text {
+        white-space: pre-line;
+        line-height: 1.8;
+    }
+
+    .constraints {
+        background: #f5f5f5;
+        padding: 1rem;
+        border-radius: 8px;
+    }
+
+    .constraints ul {
+        margin: 0.5rem 0 0 0;
+        padding-left: 1.5rem;
+    }
+
+    .sample-case {
+        background: #fff9c4;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+    }
+
+    .io-box {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-top: 0.5rem;
+    }
+
+    @media (max-width: 600px) {
+        .io-box {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .io-box label {
+        font-weight: bold;
+        color: #666;
+    }
+
+    .io-box pre {
+        background: white;
+        padding: 0.5rem;
+        border-radius: 4px;
+        overflow-x: auto;
+    }
+
+    .code-section {
+        position: sticky;
+        top: 1rem;
+    }
+
+    .code-section h3 {
+        margin-bottom: 0.5rem;
+    }
+
+    .CodeMirror {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        height: 400px;
+        font-size: 14px;
+    }
+
+    .submit-actions {
+        margin-top: 1rem;
+    }
+
+    .btn-large {
+        width: 100%;
+        padding: 1rem;
+        font-size: 1.1rem;
+    }
+
+    .btn-view-submissions {
+        display: inline-block;
+        margin-top: 1rem;
+        color: #4a90e2;
+        text-decoration: none;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-bottom: 0.5rem;
+        color: #666;
+        text-decoration: none;
+    }
+
+    .back-link:hover {
+        color: #4a90e2;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    var editor = CodeMirror.fromTextArea(document.getElementById("code-editor"), {
+        mode: "python",
+        theme: "dracula",
+        lineNumbers: true,
+        indentUnit: 4,
+        tabSize: 4,
+        indentWithTabs: false,
+        autoCloseBrackets: true,
+        matchBrackets: true,
+        lineWrapping: false
+    });
+
+    // Tab 键处理
+    editor.setOption("extraKeys", {
+        Tab: function(cm) {
+            cm.replaceSelection("    ", "end");
+        }
+    });
+</script>
+{% endblock %}

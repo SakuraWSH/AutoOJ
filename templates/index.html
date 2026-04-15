@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}题目列表 - 在线代码评测系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>题目列表</h1>
+    <p class="subtitle">选择一道题目开始编程</p>
+</div>
+
+{% if problems %}
+<div class="problems-grid">
+    {% for problem in problems %}
+    <div class="problem-card">
+        <div class="problem-header">
+            <h3>{{ problem.title }}</h3>
+            <span class="difficulty-badge difficulty-{{ problem.difficulty|lower }}">{{ problem.difficulty }}</span>
+        </div>
+        <p class="problem-preview">{{ problem.description[:100] }}{% if problem.description|length > 100 %}...{% endif %}</p>
+        <div class="problem-meta">
+            <span>⏱️ {{ problem.time_limit }}s</span>
+            <span>💾 {{ problem.memory_limit }}MB</span>
+        </div>
+        <a href="{{ url_for('problem', problem_id=problem.id) }}" class="btn btn-primary">开始解题</a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>暂无题目，请联系管理员添加题目。</p>
+</div>
+{% endif %}
+{% endblock %}

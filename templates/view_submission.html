@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}提交详情 #{{ submission.id }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="{{ url_for('submissions', problem_id=problem.id) }}" class="back-link">← 返回提交记录</a>
+    <h1>提交详情 #{{ submission.id }}</h1>
+</div>
+
+<div class="submission-details">
+    <div class="detail-section">
+        <h2>提交信息</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <label>题目:</label>
+                <span>{{ problem.title }}</span>
+            </div>
+            <div class="info-item">
+                <label>状态:</label>
+                <span class="status-badge status-{{ submission.status|status_color }}">{{ submission.status }}</span>
+            </div>
+            <div class="info-item">
+                <label>测试用例:</label>
+                <span>{{ submission.test_cases_passed }} / {{ submission.total_test_cases }}</span>
+            </div>
+            <div class="info-item">
+                <label>运行时间:</label>
+                <span>
+                    {% if submission.runtime %}
+                        {{ "%.2f"|format(submission.runtime) }} ms
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </span>
+            </div>
+            <div class="info-item">
+                <label>提交时间:</label>
+                <span>{{ submission.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-section">
+        <h2>提交代码</h2>
+        <pre class="code-display"><code>{{ submission.code }}</code></pre>
+    </div>
+</div>
+
+<a href="{{ url_for('problem', problem_id=problem.id) }}" class="btn btn-primary">返回题目</a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .submission-details {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .detail-section {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        margin-bottom: 1.5rem;
+    }
+
+    .detail-section h2 {
+        margin-top: 0;
+        margin-bottom: 1rem;
+        color: #333;
+        font-size: 1.25rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .info-item label {
+        color: #666;
+        font-size: 0.875rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .info-item span {
+        color: #333;
+        font-weight: 500;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .status-badge.status-green {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+
+    .status-badge.status-red {
+        background: #ffebee;
+        color: #c62828;
+    }
+
+    .status-badge.status-orange {
+        background: #fff3e0;
+        color: #ef6c00;
+    }
+
+    .status-badge.status-yellow {
+        background: #fff8e1;
+        color: #f57f17;
+    }
+
+    .code-display {
+        background: #f5f5f5;
+        padding: 1.5rem;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-bottom: 0.5rem;
+        color: #666;
+        text-decoration: none;
+    }
+
+    .back-link:hover {
+        color: #4a90e2;
+    }
+</style>
+{% endblock %}

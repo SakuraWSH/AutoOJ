@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}提交记录 - {{ problem.title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="{{ url_for('problem', problem_id=problem.id) }}" class="back-link">← 返回题目</a>
+    <h1>{{ problem.title }} - 提交记录</h1>
+</div>
+
+{% if submissions %}
+<div class="submissions-list">
+    <table class="submissions-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>状态</th>
+                <th>测试用例</th>
+                <th>运行时间</th>
+                <th>提交时间</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for submission in submissions %}
+            <tr>
+                <td>{{ submission.id }}</td>
+                <td>
+                    <span class="status-badge status-{{ submission.status|status_color }}">
+                        {{ submission.status }}
+                    </span>
+                </td>
+                <td>{{ submission.test_cases_passed }} / {{ submission.total_test_cases }}</td>
+                <td>
+                    {% if submission.runtime %}
+                        {{ "%.2f"|format(submission.runtime) }} ms
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>{{ submission.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td>
+                    <a href="{{ url_for('view_submission', submission_id=submission.id) }}" class="btn-small">查看</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <p>暂无提交记录，<a href="{{ url_for('problem', problem_id=problem.id) }}">开始提交代码</a>吧！</p>
+</div>
+{% endif %}
+
+<a href="{{ url_for('problem', problem_id=problem.id) }}" class="btn btn-primary">返回题目</a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .submissions-list {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+    }
+
+    .submissions-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .submissions-table th,
+    .submissions-table td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+
+    .submissions-table th {
+        background: #f5f5f5;
+        font-weight: 600;
+        color: #666;
+    }
+
+    .submissions-table tr:hover {
+        background: #fafafa;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .status-badge.status-green {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+
+    .status-badge.status-red {
+        background: #ffebee;
+        color: #c62828;
+    }
+
+    .status-badge.status-orange {
+        background: #fff3e0;
+        color: #ef6c00;
+    }
+
+    .status-badge.status-yellow {
+        background: #fff8e1;
+        color: #f57f17;
+    }
+
+    .status-badge.status-gray {
+        background: #f5f5f5;
+        color: #757575;
+    }
+
+    .btn-small {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        background: #4a90e2;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 0.875rem;
+    }
+
+    .btn-small:hover {
+        background: #357abd;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #666;
+    }
+
+    .empty-state a {
+        color: #4a90e2;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .empty-state a:hover {
+        text-decoration: underline;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-bottom: 0.5rem;
+        color: #666;
+        text-decoration: none;
+    }
+
+    .back-link:hover {
+        color: #4a90e2;
+    }
+</style>
+{% endblock %}
