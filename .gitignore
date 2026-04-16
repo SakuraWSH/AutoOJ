@@ -35,3 +35,6 @@ data/*.db
 
 # Logs
 *.log
+
+# Claude
+.claude/
