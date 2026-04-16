@@ -48,7 +48,7 @@
         </div>
         <div class="detail-row">
             <span class="detail-label">提交时间:</span>
-            <span class="detail-value">{{ submission.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+            <span class="detail-value">{{ submission.created_at|beijing_time }}</span>
         </div>
     </div>
 
@@ -81,12 +81,60 @@
         {% endif %}
     </div>
     {% endif %}
+
+    <!-- AI 分析建议 -->
+    {% if submission.ai_suggestion %}
+    <div class="ai-suggestion">
+        <h3>🤖 AI 智能分析</h3>
+        <div class="ai-content markdown-body" id="ai-content"
+             data-raw="{{ submission.ai_suggestion | e }}">
+        </div>
+    </div>
+    {% elif submission.status != 'Accepted' %}
+    <div class="ai-suggestion">
+        <h3>🤖 AI 智能分析</h3>
+        <div class="ai-loading">
+            <p>AI 正在分析你的代码错误，请稍后刷新页面查看分析结果...</p>
+        </div>
+    </div>
+    {% endif %}
 </div>
 
 <div class="action-buttons">
     <a href="{{ url_for('problem', problem_id=problem.id) }}" class="btn btn-primary">再次提交</a>
     <a href="{{ url_for('submissions', problem_id=problem.id) }}" class="btn btn-secondary">查看所有提交</a>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.2/marked.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const aiContent = document.getElementById('ai-content');
+    if (aiContent) {
+        // 从 data 属性获取原始内容
+        let content = aiContent.getAttribute('data-raw');
+
+        // 解码 HTML 实体
+        const textarea = document.createElement('textarea');
+        textarea.innerHTML = content;
+        content = textarea.value;
+
+        // 预处理：移除开头的多余空格和换行
+        content = content.trim();
+
+        // 配置 marked 选项
+        marked.setOptions({
+            breaks: true,      // 支持换行
+            gfm: true,         // GitHub 风格的 Markdown
+            sanitize: false,     // 允许 HTML（注意安全性）
+        });
+
+        // 渲染 Markdown
+        aiContent.innerHTML = marked.parse(content);
+    }
+});
+</script>
 {% endblock %}
 
 {% block extra_css %}
@@ -186,6 +234,155 @@
         padding: 1rem;
         border-radius: 4px;
         border-left: 4px solid #ff9800;
+    }
+
+    .ai-suggestion {
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 2px solid #e1f5fe;
+    }
+
+    .ai-suggestion h3 {
+        color: #0288d1;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .ai-content {
+        background: linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%);
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-top: 1rem;
+        line-height: 1.8;
+        word-wrap: break-word;
+    }
+
+    /* Markdown 样式 */
+    .markdown-body h1,
+    .markdown-body h2,
+    .markdown-body h3,
+    .markdown-body h4,
+    .markdown-body h5,
+    .markdown-body h6 {
+        margin-top: 1.5rem;
+        margin-bottom: 1rem;
+        color: #0277bd;
+        font-weight: 600;
+    }
+
+    .markdown-body h1 { font-size: 1.5rem; }
+    .markdown-body h2 { font-size: 1.3rem; }
+    .markdown-body h3 { font-size: 1.1rem; }
+
+    .markdown-body p {
+        margin-bottom: 1rem;
+        color: #424242;
+    }
+
+    .markdown-body ul,
+    .markdown-body ol {
+        margin: 1rem 0 1rem 1.5rem;
+        padding-left: 0;
+        color: #424242;
+    }
+
+    .markdown-body li {
+        margin-bottom: 0.5rem;
+        margin-top: 0.25rem;
+        line-height: 1.6;
+    }
+
+    .markdown-body li:first-child {
+        margin-top: 0;
+    }
+
+    .markdown-body li:last-child {
+        margin-bottom: 0;
+    }
+
+    /* 确保列表中的段落没有额外间距 */
+    .markdown-body li p {
+        margin-bottom: 0;
+        margin-top: 0;
+    }
+
+    .markdown-body code {
+        background: rgba(255, 255, 255, 0.7);
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+        color: #d32f2f;
+    }
+
+    .markdown-body pre {
+        background: #263238;
+        color: #eceff1;
+        padding: 1rem;
+        border-radius: 6px;
+        overflow-x: auto;
+        margin: 1rem 0;
+    }
+
+    .markdown-body pre code {
+        background: none;
+        padding: 0;
+        color: #eceff1;
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+
+    .markdown-body blockquote {
+        border-left: 4px solid #0288d1;
+        margin: 1rem 0;
+        padding-left: 1rem;
+        color: #616161;
+        font-style: italic;
+    }
+
+    .markdown-body strong {
+        font-weight: 600;
+        color: #01579b;
+    }
+
+    .markdown-body em {
+        font-style: italic;
+    }
+
+    .markdown-body table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+    }
+
+    .markdown-body th,
+    .markdown-body td {
+        border: 1px solid #b3e5fc;
+        padding: 0.5rem 0.75rem;
+        text-align: left;
+    }
+
+    .markdown-body th {
+        background: rgba(255, 255, 255, 0.5);
+        font-weight: 600;
+    }
+
+    .markdown-body tr:nth-child(even) {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .ai-loading {
+        background: #f5f5f5;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-top: 1rem;
+        text-align: center;
+        color: #666;
+    }
+
+    .ai-loading p {
+        margin: 0;
     }
 
     .action-buttons {

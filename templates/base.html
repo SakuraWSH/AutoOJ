@@ -17,6 +17,18 @@
             </div>
             <div class="nav-links">
                 <a href="{{ url_for('index') }}">题目列表</a>
+                {% if session.get('user_id') %}
+                    <span class="nav-divider">|</span>
+                    <span class="nav-user">你好, {{ session.get('username') }}</span>
+                    {% if session.get('is_admin') %}
+                        <a href="{{ url_for('admin_users') }}" class="nav-admin">用户管理</a>
+                    {% endif %}
+                    <a href="{{ url_for('logout') }}" class="nav-logout">退出</a>
+                {% else %}
+                    <span class="nav-divider">|</span>
+                    <a href="{{ url_for('login') }}" class="nav-login">登录</a>
+                    <a href="{{ url_for('register') }}" class="nav-register">注册</a>
+                {% endif %}
             </div>
         </div>
     </nav>

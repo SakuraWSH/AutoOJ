@@ -13,7 +13,7 @@
     <table class="submissions-table">
         <thead>
             <tr>
-                <th>#</th>
+                <th>提交人</th>
                 <th>状态</th>
                 <th>测试用例</th>
                 <th>运行时间</th>
@@ -24,7 +24,7 @@
         <tbody>
             {% for submission in submissions %}
             <tr>
-                <td>{{ submission.id }}</td>
+                <td>{{ submission.user.username if submission.user else '未知用户' }}</td>
                 <td>
                     <span class="status-badge status-{{ submission.status|status_color }}">
                         {{ submission.status }}
@@ -38,7 +38,7 @@
                         -
                     {% endif %}
                 </td>
-                <td>{{ submission.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td>{{ submission.created_at|beijing_time }}</td>
                 <td>
                     <a href="{{ url_for('view_submission', submission_id=submission.id) }}" class="btn-small">查看</a>
                 </td>
