@@ -22,8 +22,6 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
 
-db.init_app(app)
-
 # 状态颜色映射
 STATUS_COLORS = {
     'Accepted': 'green',
